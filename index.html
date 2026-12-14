@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DME – TZ-App</title>
+  <meta name="description" content="Digitale Meldeempfänger (DME) überwachen: Verteilung an Gruppen, Funktionen und Helfer, Zuordnung im THWin und Programmierung der RICs – Übersicht, Verlauf, PDF, Excel, App-Datei, Link und QR-Code. Daten bleiben lokal im Browser.">
+  <meta name="theme-color" content="#003399">
+  <script>try{var t=localStorage.getItem('tz-thema');if(t==='hell'||t==='dunkel')document.documentElement.dataset.thema=t}catch(e){}</script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <header class="kopf">
+    <button class="nur-mobil knopf-flach" id="btn-liste" aria-label="Liste anzeigen">☰</button>
+    <a class="knopf-start" id="btn-apps" href="https://lukas2138.github.io/tz-app-startseite/" title="Zur Übersicht aller TZ-Apps">←&nbsp;<span class="nur-breit">Alle </span>Apps</a>
+    <a class="knopf-start" id="btn-anleitung" href="anleitung.html" title="Anleitung: Nutzung und Möglichkeiten der App"><span class="nur-breit">Anleitung</span><span class="nur-schmal">?</span></a>
+    <h1>DME</h1>
+    <span class="kopf-hinweis" id="kopf-hinweis">Daten bleiben lokal auf diesem Gerät</span>
+    <button class="knopf-start" id="btn-thema" type="button"><span class="thema-symbol" data-thema-symbol></span><span class="nur-breit">&nbsp;Darstellung: <span data-thema-text>Automatisch</span></span></button>
+    <button class="knopf primaer" id="btn-neu"><span class="nur-breit">+ Neue Übersicht</span><span class="nur-schmal">+ Neu</span></button>
+  </header>
+
+  <div class="raster">
+    <aside class="liste" id="liste">
+      <h2>Übersichten</h2>
+      <ul id="bestaende"></ul>
+      <div class="liste-aktionen">
+        <h3>Speicherung</h3>
+        <p class="hinweis" id="speicher-dauerhaft"></p>
+        <div id="ordner-bereich">
+          <p class="hinweis" id="ordner-status"></p>
+          <div class="start-sicherung">
+            <button class="knopf" id="btn-ordner" title="Ordner auf dem PC wählen, in den jede Übersicht nach jeder Änderung als App-Datei geschrieben wird">📁 Ordner wählen</button>
+            <button class="knopf" id="btn-ordner-erlauben" hidden title="Nach einem Neustart des Browsers den Zugriff auf den Ordner wieder erlauben">📁 Ordner wieder verbinden</button>
+            <button class="knopf" id="btn-ordner-abgleich" hidden title="Dateien im Ordner jetzt einlesen und zusammenführen">⟳ Mit Ordner abgleichen</button>
+            <button class="knopf-flach" id="btn-ordner-trennen" hidden>Ordner trennen</button>
+          </div>
+        </div>
+        <button class="knopf" id="btn-alle-sichern">⤓ Alle als Datei sichern</button>
+        <h3>Weitergabe empfangen</h3>
+        <button class="knopf" id="btn-qr-lesen">▦ QR-Code einlesen</button>
+        <label class="knopf">⤒ Datei einlesen (PDF/App-Datei)<input type="file" id="datei-import" accept="application/pdf,.pdf,application/json,.json,text/plain,.txt" hidden></label>
+        <label class="knopf" title="Bisherige Excel-Vorlage (Blatt „Aktuell“) oder eine von der App erzeugte Excel-Datei als neue Übersicht übernehmen">⤒ Excel einlesen<input type="file" id="excel-import" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+        <p class="hinweis">Ist dieselbe Übersicht schon vorhanden, werden die Fassungen zusammengeführt – je Zeile gilt die zuletzt geänderte, Verlaufseinträge bleiben alle erhalten.</p>
+      </div>
+    </aside>
+
+    <main class="editor" id="editor">
+      <section class="karte">
+        <div class="kopf-tabelle">
+          <label class="feld feld-breit">Übersicht
+            <input id="f-name" autocomplete="off" placeholder="Bezeichnung, z. B. THW OV Lehrte – Technischer Zug">
+          </label>
+          <div class="feld feld-fest">Stand
+            <output id="f-stand">–</output>
+          </div>
+        </div>
+        <nav class="reiter" role="tablist">
+          <button class="reiter-knopf aktiv" data-reiter="uebersicht" role="tab">Übersicht</button>
+          <button class="reiter-knopf" data-reiter="dme" role="tab">DME <span class="zahl" id="reiter-zahl"></span></button>
+          <button class="reiter-knopf" data-reiter="ric" role="tab">RIC</button>
+          <button class="reiter-knopf" data-reiter="einstellungen" role="tab">Einstellungen</button>
+        </nav>
+      </section>
+
+      <!-- Übersicht -->
+      <div class="ansicht" id="ansicht-uebersicht">
+        <section class="karte">
+          <div class="abschnitt-kopf"><h2>Gesamt</h2></div>
+          <div class="kacheln" id="kacheln"></div>
+          <p class="warnung" id="warnungen" hidden></p>
+          <p class="hinweis" id="kacheln-hinweis"></p>
+        </section>
+        <div class="zwei-spalten">
+          <section class="karte">
+            <h2>Nach Gruppe</h2>
+            <div class="tabelle-rahmen"><table class="tabelle zahlen" id="tab-gruppe"></table></div>
+          </section>
+          <section class="karte">
+            <h2>Nach Zuordnung Einheit THWin</h2>
+            <div class="tabelle-rahmen"><table class="tabelle zahlen" id="tab-thwin"></table></div>
+          </section>
+        </div>
+        <section class="karte">
+          <h2>Verteilung der DME</h2>
+          <p class="hinweis">Je Gruppe und Funktion die Helfer mit DME; <em>kursiv</em> = Position ohne DME. Name antippen öffnet die Zeile.</p>
+          <div class="tabelle-rahmen"><table class="tabelle" id="tab-verteilung"></table></div>
+        </section>
+        <section class="karte">
+          <h2>DME je RIC</h2>
+          <div class="tabelle-rahmen"><table class="tabelle" id="tab-ric-uebersicht"></table></div>
+        </section>
+      </div>
+
+      <!-- DME -->
+      <div class="ansicht" id="ansicht-dme" hidden>
+        <section class="karte">
+          <div class="abschnitt-kopf">
+            <h2>Digitale Meldeempfänger</h2>
+            <div class="aktionen">
+              <button class="knopf primaer" id="btn-zeile-neu">+ Zeile</button>
+              <button class="knopf" id="btn-umsetzen" disabled title="Die ausgewählten DME neu zuordnen (andere Gruppe, Funktion, Person oder nicht vergeben)">⇄ Umsetzen</button>
+              <button class="knopf" id="btn-programmieren" disabled title="Für die ausgewählten DME die programmierten RICs eintragen">⚙ RIC-Programmierung eintragen</button>
+            </div>
+          </div>
+          <div class="filter">
+            <label class="feld">Gruppe<select id="flt-gruppe"></select></label>
+            <label class="feld">Funk.<select id="flt-funktion"></select></label>
+            <label class="feld">Status<select id="flt-status"></select></label>
+            <label class="feld">Helfer THWin<select id="flt-thwin"></select></label>
+            <label class="feld">Einheit THWin<select id="flt-einheit"></select></label>
+            <label class="feld">RIC<select id="flt-ric"></select></label>
+            <label class="feld">Sortierung<select id="flt-sortierung">
+              <option value="vorlage">wie Vorlage (nach Gruppe)</option>
+              <option value="name">nach Name</option>
+              <option value="sn">nach Seriennummer</option>
+            </select></label>
+            <label class="feld feld-breit">Suchen<input id="flt-suche" type="search" placeholder="Name, Seriennummer, Typ, RIC, Bemerkung …" autocomplete="off"></label>
+          </div>
+          <p class="hinweis" id="dme-info"></p>
+          <div class="tabelle-rahmen">
+            <table class="tabelle bestand-tabelle">
+              <thead>
+                <tr>
+                  <th class="sp-wahl"><input type="checkbox" id="alle-waehlen" aria-label="Alle angezeigten auswählen"></th>
+                  <th>Funk.</th><th>Name, Vorname</th><th>Hersteller &amp; Modell / Typ</th><th>Seriennummer</th><th class="nur-breit-zelle">Ladestation</th>
+                  <th>Helfer THWin</th><th>Einheit THWin</th><th>RIC</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="zeilen"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIC -->
+      <div class="ansicht" id="ansicht-ric" hidden>
+        <section class="karte">
+          <div class="abschnitt-kopf">
+            <h2>RIC-Liste</h2>
+            <div class="aktionen">
+              <label class="knopf" title="Textdatei oder CSV mit je Zeile RIC und Bezeichnung (getrennt durch Semikolon, Komma oder Tabulator)">⤒ RIC-Liste einlesen<input type="file" id="ric-import" accept=".csv,.txt,text/csv,text/plain" hidden></label>
+            </div>
+          </div>
+          <p class="hinweis">Radio Identification Codes (RIC) mit Bezeichnung. Aus dieser Liste werden die RICs bei der Programmierung eines DME ausgewählt.</p>
+          <div class="tabelle-rahmen">
+            <table class="tabelle eingabe-tabelle ric-tabelle">
+              <thead><tr><th>RIC</th><th>Bezeichnung</th><th>DME</th><th></th></tr></thead>
+              <tbody id="ric-liste"></tbody>
+            </table>
+          </div>
+          <div class="feldreihe abstand">
+            <label class="feld feld-schmal">Neuer RIC<input id="ric-neu" inputmode="numeric" autocomplete="off" placeholder="z. B. 123456"></label>
+            <label class="feld feld-breit">Bezeichnung<input id="ric-neu-bez" autocomplete="off" placeholder="z. B. Technischer Zug"></label>
+            <button class="knopf" id="btn-ric-neu">+ RIC</button>
+          </div>
+        </section>
+        <section class="karte">
+          <h2>RIC-Programmierung je DME</h2>
+          <p class="hinweis" id="matrix-hinweis"></p>
+          <div class="tabelle-rahmen"><table class="tabelle matrix" id="tab-matrix"></table></div>
+        </section>
+      </div>
+
+      <!-- Einstellungen -->
+      <div class="ansicht" id="ansicht-einstellungen" hidden>
+        <section class="karte">
+          <h2>1. Gruppen</h2>
+          <ul class="einheiten-liste" data-liste="gruppen" id="liste-gruppen"></ul>
+          <div class="feldreihe">
+            <label class="feld">Neue Gruppe<input data-neu="gruppen" autocomplete="off" placeholder="z. B. FGr. Elektroversorgung"></label>
+            <button class="knopf" data-hinzu="gruppen">+ Gruppe</button>
+          </div>
+          <p class="hinweis">Zwischenüberschriften der Vorlage, in dieser Reihenfolge in Übersicht, Liste, PDF und Excel. Umbenennen ändert die Gruppe auch bei allen Zeilen (ohne Eintrag im Verlauf).</p>
+        </section>
+        <section class="karte">
+          <h2>2. Funktionen (Funk.)</h2>
+          <ul class="einheiten-liste" data-liste="funktionen" id="liste-funktionen"></ul>
+          <div class="feldreihe">
+            <label class="feld">Neue Funktion<input data-neu="funktionen" autocomplete="off" placeholder="z. B. SB"></label>
+            <button class="knopf" data-hinzu="funktionen">+ Funktion</button>
+          </div>
+          <p class="hinweis">Auswahl für die Spalte „Funk.“; die Reihenfolge bestimmt die Reihenfolge innerhalb einer Gruppe.</p>
+        </section>
+        <section class="karte">
+          <h2>3. Zuordnung Einheit THWin</h2>
+          <ul class="einheiten-liste" data-liste="thwinEinheiten" id="liste-thwinEinheiten"></ul>
+          <div class="feldreihe">
+            <label class="feld">Neue Einheit<input data-neu="thwinEinheiten" autocomplete="off" placeholder="z. B. E"></label>
+            <button class="knopf" data-hinzu="thwinEinheiten">+ Einheit</button>
+          </div>
+          <p class="hinweis">Auswahl für die Spalte „Zuordnung Einheit THWin“ (in der Vorlage z. B. ZTr, B, SB, N).</p>
+        </section>
+      </div>
+
+      <section class="karte aktionen">
+        <button class="knopf primaer" id="btn-pdf">⤓ PDF</button>
+        <button class="knopf" id="btn-drucken">⎙ Drucken</button>
+        <button class="knopf" id="btn-pdf-teilen" hidden>↗ PDF teilen …</button>
+        <button class="knopf" id="btn-excel">⤓ Excel</button>
+        <button class="knopf" id="btn-datei">⤓ App-Datei</button>
+        <button class="knopf" id="btn-datei-teilen" hidden>↗ App-Datei teilen …</button>
+        <button class="knopf" id="btn-teilen">▦ Link &amp; QR-Code</button>
+        <span class="trenner"></span>
+        <button class="knopf gefahr" id="btn-loeschen">Vom Gerät löschen</button>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dlg-zeile" class="dialog dialog-breit">
+    <form method="dialog" class="dialog-kopf">
+      <h2 id="zeile-titel">Zeile</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <h3>Zuordnung</h3>
+    <div class="feldreihe">
+      <label class="feld">Status<select id="z-vergeben">
+        <option value="ja">Vergeben (Gruppe, Funktion, Name)</option>
+        <option value="nein">Nicht vergeben</option>
+      </select></label>
+      <label class="feld" data-vergeben>Gruppe<select id="z-gruppe"></select></label>
+      <label class="feld feld-schmal" data-vergeben>Funk.<select id="z-funktion"></select></label>
+      <label class="feld feld-breit" data-vergeben>Name, Vorname<input id="z-name" autocomplete="off" placeholder="z. B. Mustermann, Max"></label>
+      <label class="feld feld-breit" data-nicht-vergeben hidden>Bei (wem / wo)<input id="z-bei" autocomplete="off" placeholder="z. B. M. Muster oder Schrank ZF"></label>
+    </div>
+    <p class="hinweis" id="z-umsetz-hinweis"></p>
+    <h3>DME</h3>
+    <div class="feldreihe">
+      <label class="feld feld-breit">Hersteller &amp; Modell<input id="z-hersteller" list="hersteller-liste" autocomplete="off" placeholder="z. B. Swissphone - BOSS 935"></label>
+      <label class="feld">Typ<input id="z-typ" list="typ-liste" autocomplete="off" placeholder="z. B. DE10A"></label>
+      <label class="feld">Seriennummer<input id="z-sn" autocomplete="off"></label>
+      <label class="feld">Ladestation - Seriennummer<input id="z-ladestation" autocomplete="off"></label>
+    </div>
+    <div class="feldreihe">
+      <label class="feld">Zuordnung Helfer THWin<select id="z-thwin-helfer"></select></label>
+      <label class="feld">Zuordnung Einheit THWin<select id="z-thwin-einheit"></select></label>
+      <label class="feld feld-breit">Bemerkung<input id="z-bemerkung" autocomplete="off"></label>
+    </div>
+    <datalist id="hersteller-liste"></datalist>
+    <datalist id="typ-liste"></datalist>
+    <div class="berechnet" id="z-berechnet"></div>
+    <details class="verlauf" id="z-verlauf-box" hidden>
+      <summary>Verlauf <span id="z-verlauf-zahl"></span></summary>
+      <ul id="z-verlauf"></ul>
+    </details>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf gefahr" id="zeile-loeschen">Zeile löschen</button>
+      <button class="knopf" id="zeile-umsetzen">⇄ Umsetzen</button>
+      <button class="knopf" id="zeile-programmieren">⚙ RIC-Programmierung eintragen</button>
+      <span class="trenner"></span>
+      <button class="knopf" id="zeile-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="zeile-ok">Speichern</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-umsetzen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Umsetzen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis" id="u-umfang"></p>
+    <label class="feld">Neue Zuordnung<select id="u-vergeben">
+      <option value="ja">Vergeben</option>
+      <option value="nein">Nicht vergeben</option>
+    </select></label>
+    <label class="feld" id="u-frei-feld">Freie Position übernehmen<select id="u-frei"></select></label>
+    <label class="feld" data-u-vergeben>Gruppe<select id="u-gruppe"></select></label>
+    <label class="feld" data-u-vergeben>Funk.<select id="u-funktion"></select></label>
+    <label class="feld" data-u-vergeben>Name, Vorname<input id="u-name" autocomplete="off"></label>
+    <label class="feld" data-u-nicht hidden>Bei (wem / wo)<input id="u-bei" autocomplete="off"></label>
+    <label class="check" id="u-behalten-feld"><input type="checkbox" id="u-behalten" checked> Bisherige Position als Zeile ohne DME behalten</label>
+    <label class="feld">Datum der Umsetzung<input id="u-datum" type="date"></label>
+    <label class="feld">Durchgeführt von<input id="u-von" autocomplete="name"></label>
+    <label class="feld">Bemerkung (optional)<input id="u-bemerkung" autocomplete="off" placeholder="z. B. Ausgabe an neuen Helfer"></label>
+    <p class="hinweis">Die neue Zuordnung wird eingetragen und mit vorher/nachher im Verlauf vermerkt. Liegt das Datum vor der letzten vermerkten Umsetzung, wird sie nur im Verlauf nachgetragen.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="u-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="u-ok">Eintragen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-programmieren" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>RIC-Programmierung eintragen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis" id="pr-umfang"></p>
+    <div class="ric-wahl" id="pr-rics"></div>
+    <label class="feld">Datum der Programmierung<input id="pr-datum" type="date"></label>
+    <label class="feld">Programmiert von<input id="pr-von" autocomplete="name"></label>
+    <label class="feld">Bemerkung (optional)<input id="pr-bemerkung" autocomplete="off"></label>
+    <p class="hinweis">Die angehakten RICs werden beim DME als aktuelle Programmierung eingetragen (sie ersetzen die bisherigen – nur, wenn das Datum nicht älter ist als die bisherige Programmierung) und im Verlauf vermerkt.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="pr-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="pr-ok">Eintragen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-teilen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Link &amp; QR-Code</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">Wer den Link öffnet oder die QR-Codes einliest, bekommt die Übersicht auf sein Gerät und kann sie dort weiterführen. Die Daten stehen hinter dem „#“ und werden nicht an einen Server übertragen.</p>
+    <p class="hinweis" id="teilen-umfang"></p>
+    <div class="qr" id="qr"></div>
+    <div class="blaettern" id="qr-blaettern">
+      <button class="knopf" id="qr-zurueck" aria-label="vorheriger Code">‹</button>
+      <span id="qr-stand"></span>
+      <button class="knopf" id="qr-weiter" aria-label="nächster Code">›</button>
+    </div>
+    <textarea id="link" rows="3" readonly></textarea>
+    <div class="aktionen">
+      <button class="knopf primaer" id="btn-link-kopieren">Link kopieren</button>
+      <button class="knopf" id="btn-link-teilen" hidden>Link teilen …</button>
+      <button class="knopf" id="btn-qr-png">QR-Code als PNG</button>
+      <button class="knopf" id="btn-qr-pdf">QR-Codes als PDF</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-loeschen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>Vom Gerät löschen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p>Die Übersicht „<strong id="loeschen-name"></strong>“ wird mit allen Zeilen und der RIC-Liste von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.</p>
+    <p class="hinweis" id="loeschen-ordner" hidden>Die Datei der Übersicht im verbundenen Ordner wird ebenfalls gelöscht.</p>
+    <p class="hinweis">Vorher als App-Datei sichern. Weitergegebene Fassungen auf anderen Geräten bleiben erhalten.</p>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="loeschen-sichern">⤓ App-Datei sichern</button>
+      <button class="knopf" id="loeschen-abbrechen">Abbrechen</button>
+      <button class="knopf gefahr-voll" id="loeschen-ok">Löschen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-qr-lesen" class="dialog dialog-schmal">
+    <form method="dialog" class="dialog-kopf">
+      <h2>QR-Code einlesen</h2>
+      <button class="knopf-flach" value="abbruch" aria-label="Schließen">✕</button>
+    </form>
+    <p class="hinweis">QR-Codes nacheinander vor die Kamera halten – bei mehreren Codes alle Teile. Oder ein Foto bzw. einen Screenshot wählen.</p>
+    <div class="kamera" id="qrl-kamera" hidden>
+      <video id="qrl-video" playsinline muted></video>
+      <div class="kamera-rahmen"></div>
+    </div>
+    <p class="qrl-status" id="qrl-status"></p>
+    <div class="start-sicherung">
+      <button class="knopf" id="qrl-kamera-btn">📷 Kamera starten</button>
+      <label class="knopf">🖼 Foto/Bild wählen<input type="file" id="qrl-datei" accept="image/*" multiple hidden></label>
+      <button class="knopf" id="qrl-handy-btn" title="Ein Smartphone als Kamera verwenden – z. B. für einen PC ohne Kamera">📱 Handy als Scanner</button>
+    </div>
+    <div class="handy-koppeln" id="qrl-handy" hidden>
+      <p class="hinweis">Diesen Code mit der Kamera des Smartphones scannen. Die App öffnet sich dort als Scanner; jeder damit gelesene QR-Code kommt hier an. PC und Handy brauchen Internet für den Verbindungsaufbau.</p>
+      <div class="qr qr-klein" id="qrl-handy-qr"></div>
+      <p class="qrl-status" id="qrl-handy-status"></p>
+      <button class="knopf" id="qrl-handy-ende">Verbindung beenden</button>
+    </div>
+    <ul class="qrl-liste" id="qrl-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="qrl-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" id="qrl-uebernehmen" disabled>Übernehmen</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-fernscanner" class="dialog dialog-schmal">
+    <div class="dialog-kopf">
+      <h2>Scanner für PC</h2>
+    </div>
+    <p class="qrl-status" id="fs-status">Verbinde mit dem PC …</p>
+    <div class="kamera" id="fs-kamera" hidden>
+      <video id="fs-video" playsinline muted></video>
+      <div class="kamera-rahmen"></div>
+    </div>
+    <p class="hinweis">QR-Codes einer Übersicht (vom Bildschirm oder ausgedruckt) vor die Kamera halten – sie werden an den PC übertragen und dort eingelesen.</p>
+    <ul class="qrl-liste" id="fs-liste"></ul>
+    <div class="aktionen dialog-fuss">
+      <button class="knopf" id="fs-kamera-btn" hidden>📷 Kamera starten</button>
+      <button class="knopf primaer" id="fs-ende">Beenden</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="meldung" role="status" aria-live="polite"></div>
+
+  <footer class="fuss">
+    Inhalte nach Vorlage „Melder-TZ-Lehrte“ (Blatt „Aktuell“) ·
+    <a href="https://github.com/lukas2138/tz-app-dme" target="_blank" rel="noopener">Quellcode</a> ·
+    <a href="anleitung.html">Anleitung</a> ·
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</body>
+</html>

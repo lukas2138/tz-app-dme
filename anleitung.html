@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anleitung – DME</title>
+  <meta name="theme-color" content="#003399">
+  <script>try{var t=localStorage.getItem('tz-thema');if(t==='hell'||t==='dunkel')document.documentElement.dataset.thema=t}catch(e){}</script>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/thema.ts"></script>
+</head>
+<body class="anleitung-druck">
+  <!--
+    PFLEGEHINWEIS: Diese Anleitung beschreibt den aktuellen Stand der App.
+    Bei JEDER Änderung an Funktionen, Bedienung, Knöpfen, Texten, Auswertung, PDF-/Excel-Ausgabe, Speicherung oder Weitergabe
+    ist diese Datei im selben Commit mit anzupassen (siehe CLAUDE.md). test/anleitung.test.ts prüft die Knöpfe.
+  -->
+  <header class="kopf">
+    <a class="knopf-start" href="./">←&nbsp;Zur App</a>
+    <a class="knopf-start nur-breit" href="https://lukas2138.github.io/tz-app-startseite/">Alle Apps</a>
+    <h1>Anleitung</h1>
+    <span style="margin-left:auto"></span>
+    <button class="knopf-start" id="btn-thema" type="button"><span class="thema-symbol" data-thema-symbol></span><span class="nur-breit">&nbsp;Darstellung: <span data-thema-text>Automatisch</span></span></button>
+    <button class="knopf-start" onclick="window.print()">⎙<span class="nur-breit">&nbsp;Drucken</span></button>
+  </header>
+
+  <main class="textseite anleitung">
+    <section class="karte">
+      <h2>Inhalt</h2>
+      <ol class="inhalt">
+        <li><a href="#ueberblick">Überblick</a></li>
+        <li><a href="#beginnen">Beginnen: Übersicht anlegen oder Excel übernehmen</a></li>
+        <li><a href="#uebersicht">Übersicht</a></li>
+        <li><a href="#dme">DME: erfassen, finden, ändern</a></li>
+        <li><a href="#umsetzen">Umsetzen: Ausgabe, Wechsel, Rücknahme</a></li>
+        <li><a href="#ric">RIC: RIC-Liste und Programmierung je DME</a></li>
+        <li><a href="#verlauf">Verlauf</a></li>
+        <li><a href="#einstellungen">Einstellungen</a></li>
+        <li><a href="#speichern">Speicherung: Browser und Ordner auf dem PC</a></li>
+        <li><a href="#weitergabe">Weitergeben: PDF, Excel, App-Datei, Link &amp; QR-Code</a></li>
+        <li><a href="#empfangen">Empfangen und Zusammenführen</a></li>
+        <li><a href="#liste">Mehrere Übersichten, Löschen</a></li>
+        <li><a href="#darstellung">Darstellung hell/dunkel</a></li>
+        <li><a href="#wichtig">Wichtig zu wissen</a></li>
+      </ol>
+    </section>
+
+    <section class="karte" id="ueberblick">
+      <h2>1. Überblick</h2>
+      <p>Die App überwacht die <strong>digitalen Meldeempfänger (DME)</strong>: welche Gruppe, Funktion und welcher Helfer einen DME hat,
+        welche DME nicht vergeben sind und bei wem sie liegen, wie sie im THWin zugeordnet sind und mit welchen
+        <strong>RICs</strong> (Radio Identification Codes) sie programmiert sind. Inhalte und Spalten entsprechen dem Tabellenblatt
+        „Aktuell“ der bisher genutzten Excel-Datei „Melder-TZ-Lehrte - 03.2023.xlsx“. Dazu kommen die RIC-Liste, die
+        RIC-Programmierung je DME und ein Verlauf aller Umsetzungen und Programmierungen.</p>
+      <ul>
+        <li>Alle Daten bleiben <strong>lokal auf dem Gerät</strong> im Browser – kein Login, kein Server. Zusätzlich kann jede
+          Übersicht automatisch in einen <strong>Ordner auf dem PC</strong> gespeichert werden (siehe <a href="#speichern">Speicherung</a>).</li>
+        <li>Die App ist unter <strong>https://dme.tz-lehrte.de/</strong> erreichbar, funktioniert nach dem ersten Aufruf auch
+          <strong>ohne Internet</strong> und lässt sich über das Browser-Menü („Zum Startbildschirm hinzufügen“ bzw.
+          „App installieren“) wie eine App installieren.</li>
+      </ul>
+      <h3>Begriffe</h3>
+      <ul>
+        <li><strong>Zeile</strong>: eine Zeile der Vorlage – eine Position (Gruppe, Funktion „Funk.“, Name) mit oder ohne DME, oder ein
+          nicht vergebener DME.</li>
+        <li>Als <strong>DME</strong> zählt eine Zeile mit <em>Typ</em> oder <em>Seriennummer</em> (die Vorlage zählt bei „Anzahl Melder im
+          TZ“ die Spalte „Typ“).</li>
+        <li><strong>Status</strong> einer Zeile:
+          <span class="st st-ok">Vergeben</span> = Position mit DME ·
+          <span class="st st-fehlt">Ohne DME</span> = Position ohne DME (z. B. Helfer ohne Melder, freier Platz) ·
+          <span class="st st-bald">Nicht vergeben</span> = DME, der im Zug keiner Position zugeordnet ist (wie der Abschnitt
+          „Im THWin verzeichnete, im Zug nicht vergebene DME“ der Vorlage).</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="beginnen">
+      <h2>2. Beginnen: Übersicht anlegen oder Excel übernehmen</h2>
+      <p>Eine <strong>Übersicht</strong> entspricht einer Excel-Datei der Vorlage: alle Zeilen, die RIC-Liste und die Einstellungen.</p>
+      <h3>Bisherige Excel-Vorlage übernehmen</h3>
+      <ol>
+        <li>Links (auf dem Handy über <strong>☰</strong>) <strong>„⤒ Excel einlesen“</strong> tippen.</li>
+        <li>Die Datei <code>Melder-TZ-Lehrte - 03.2023.xlsx</code> wählen. Gelesen wird das Blatt <strong>„Aktuell“</strong> (andere
+          Blätter wie „Altgeräte“ werden nicht übernommen).</li>
+        <li>Die App legt eine neue Übersicht an:
+          <ul>
+            <li>Bezeichnung aus Zeile 1 (z. B. „Technisches Hilfswerk / Ortsverband Lehrte / Technischer Zug“).</li>
+            <li>Die Spalten werden über die Kopfzeile erkannt (Funk., Name, Vorname, Hersteller &amp; Modell, Typ, Seriennummer,
+              Ladestation - Seriennummer, Zuordnung Helfer THWin, Zuordnung Einheit THWin; die Spalte rechts daneben ohne
+              Überschrift ist die <em>Bemerkung</em>).</li>
+            <li>Zeilen, in denen nur die Spalte „Name, Vorname“ belegt ist (z. B. „Zugtrupp“, „FGr. Notversorgung“), sind
+              <strong>Gruppen</strong>; alle Zeilen darunter gehören zu dieser Gruppe – auch Zeilen nur mit Funktion (freie Positionen).</li>
+            <li>Namen aus Formeln (z. B. Verweise auf den Alarmplan) werden mit dem in der Datei gespeicherten Ergebnis übernommen.
+              „Zuordnung Helfer THWin“: OK bzw. WAHR wird zu <em>OK</em>, FALSCH zu <em>Nein</em>.</li>
+            <li>Die Zeile „Anzahl Melder im TZ =“ wird übersprungen – die App zählt selbst.</li>
+            <li>Der Abschnitt <em>„Im THWin verzeichnete im Zug nicht vergebene DME“</em> wird als <span class="st st-bald">Nicht vergeben</span>
+              übernommen: Seriennummer, Modell (→ Hersteller &amp; Modell), Bemerkung (z. B. „Defekt!!!“), Einheit THWin und bei wem.</li>
+            <li>Gruppen aus der Datei, Funktionen und THWin-Einheiten aus den Vorgaben, ergänzt um die vorkommenden Werte.</li>
+          </ul>
+        </li>
+        <li>Oben bei <strong>„Übersicht“</strong> die Bezeichnung bei Bedarf anpassen.</li>
+      </ol>
+      <p class="hinweis">Die Vorlage enthält keine RICs. Nach dem Einlesen unter <a href="#ric">„RIC“</a> die RIC-Liste eintragen oder mit
+        „⤒ RIC-Liste einlesen“ übernehmen und dann je DME die RIC-Programmierung eintragen. Auch Excel-Dateien, die die App selbst erzeugt
+        hat, lassen sich so wieder einlesen (dann einschließlich RIC-Liste, RICs je DME, Verlauf und Einstellungen).</p>
+      <h3>Neu beginnen</h3>
+      <p>Oben rechts <strong>„+ Neue Übersicht“</strong> tippen (beim ersten Start ist schon eine leere Übersicht offen), eine
+        Bezeichnung eintragen und unter <a href="#dme">„DME“</a> Zeilen anlegen. Gruppen, Funktionen und THWin-Einheiten sind mit den
+        Werten der Vorlage vorbelegt; Namen, Seriennummern und RICs nicht.</p>
+    </section>
+
+    <section class="karte" id="uebersicht">
+      <h2>3. Übersicht</h2>
+      <ul>
+        <li><strong>Gesamt</strong> als Kacheln: <em>DME vergeben (Anzahl Melder im TZ)</em>, <em>DME nicht vergeben</em>,
+          <em>Positionen ohne DME</em>, <em>Zuordnung Helfer THWin nicht OK</em> (vergebene DME, bei denen in der Spalte nicht „OK“
+          steht – also „Nein“ oder leer) und <em>DME ohne RIC</em>. Darunter die Anzahl der DME je Typ.</li>
+        <li>Warnhinweise: Zeilen ohne gültige Gruppe und <strong>Seriennummern, die mehrfach eingetragen</strong> sind (DME oder
+          Ladestation) – die Seriennummer antippen zeigt die betroffenen Zeilen.</li>
+        <li><strong>Nach Gruppe</strong>: Positionen, DME, Positionen ohne DME, Helfer THWin nicht OK und DME ohne RIC je Gruppe.</li>
+        <li><strong>Nach Zuordnung Einheit THWin</strong>: alle DME (auch nicht vergebene) nach der Einheit im THWin.</li>
+        <li><strong>Verteilung der DME</strong>: je Gruppe und Funktion die Namen; <em>kursiv</em> = Position ohne DME. Am Ende die nicht
+          vergebenen DME mit „bei wem“.</li>
+        <li><strong>DME je RIC</strong>: je RIC der Liste die Bezeichnung, die Anzahl und die Namen der DME mit diesem RIC.</li>
+      </ul>
+      <p>Ein Tipp auf eine <strong>Kachel</strong>, eine <strong>Gruppe</strong>, eine <strong>Einheit</strong> oder einen <strong>RIC</strong>
+        öffnet die DME-Liste passend gefiltert. Ein Tipp auf einen Namen öffnet die Zeile.</p>
+    </section>
+
+    <section class="karte" id="dme">
+      <h2>4. DME: erfassen, finden, ändern</h2>
+      <p>Der Reiter <strong>„DME“</strong> (Zahl in Klammern = Anzahl DME) listet alle Zeilen wie im Blatt „Aktuell“: Funk., Name,
+        Hersteller &amp; Modell / Typ, Seriennummer, Ladestation, Helfer THWin, Einheit THWin, RIC und Status. Bei der Sortierung
+        <em>wie Vorlage</em> stehen die Zeilen unter den Gruppen-Überschriften, die nicht vergebenen DME am Ende. Eine mehrfach
+        eingetragene Seriennummer ist mit <span class="st st-ueber">2×</span> markiert.</p>
+      <h3>Filtern und Sortieren</h3>
+      <p>Über <em>Gruppe</em>, <em>Funk.</em>, <em>Status</em> (Vergeben, Ohne DME, Nicht vergeben), <em>Helfer THWin</em> (OK, nicht OK),
+        <em>Einheit THWin</em>, <em>RIC</em> (ein bestimmter RIC oder „ohne RIC“) und <em>Suchen</em> (Name, Seriennummer, Typ,
+        Hersteller, RIC, RIC-Bezeichnung, Bemerkung …) eingrenzen. <em>Sortierung</em>: wie Vorlage (nach Gruppe, Funktion in der
+        Reihenfolge der Einstellungen und Zeilenfolge), nach Name oder nach Seriennummer.</p>
+      <h3>Zeile anlegen oder ändern</h3>
+      <ol>
+        <li><strong>„+ Zeile“</strong> tippen bzw. eine Zeile antippen. Ist nach Gruppe oder Funktion gefiltert, sind diese schon
+          eingetragen.</li>
+        <li><em>Zuordnung</em>: Status <em>Vergeben</em> mit <em>Gruppe</em>, <em>Funk.</em> und <em>Name, Vorname</em> – oder
+          <em>Nicht vergeben</em> mit <em>Bei (wem / wo)</em>.</li>
+        <li><em>DME</em>: <em>Hersteller &amp; Modell</em> und <em>Typ</em> (bereits verwendete werden vorgeschlagen),
+          <em>Seriennummer</em>, <em>Ladestation - Seriennummer</em>, <em>Zuordnung Helfer THWin</em> (OK/Nein/–),
+          <em>Zuordnung Einheit THWin</em> und <em>Bemerkung</em>. Eine Position ohne DME (Helfer ohne Melder) einfach ohne Typ und
+          Seriennummer speichern.</li>
+        <li><strong>„Speichern“</strong>. Steht die Seriennummer schon bei einer anderen Zeile, weist die App darauf hin.</li>
+      </ol>
+      <ul>
+        <li>Wird bei einer vorhandenen Zeile die Zuordnung geändert, vermerkt die App das beim Speichern als
+          <a href="#umsetzen">Umsetzung</a> mit dem heutigen Datum im Verlauf (Bemerkung „in der Zeile geändert“).</li>
+        <li>Unten in der Zeile stehen Status und die aktuelle RIC-Programmierung mit Datum und „von“.</li>
+        <li><strong>„Zeile löschen“</strong> (zweimal tippen zum Bestätigen) entfernt die Zeile. Das Löschen wird beim Weitergeben und
+          Zusammenführen mit übertragen.</li>
+        <li>Aus der Zeile heraus führen <strong>„⇄ Umsetzen“</strong> und <strong>„⚙ RIC-Programmierung eintragen“</strong> direkt zu
+          den Abschnitten <a href="#umsetzen">5</a> und <a href="#ric">6</a>.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="umsetzen">
+      <h2>5. Umsetzen: Ausgabe, Wechsel, Rücknahme</h2>
+      <p>Mit „Umsetzen“ wird die Verteilung dokumentiert: ein DME geht an einen anderen Helfer, in eine andere Gruppe oder Funktion,
+        oder er wird zurückgenommen (nicht vergeben).</p>
+      <ol>
+        <li>Unter „DME“ die betroffenen Zeilen über die Kästchen auswählen (oder eine Zeile öffnen) und
+          <strong>„⇄ Umsetzen“</strong> tippen.</li>
+        <li><em>Neue Zuordnung</em> wählen:
+          <ul>
+            <li><em>Vergeben</em>: bei einer einzelnen Zeile entweder eine <em>Freie Position übernehmen</em> (Liste aller Positionen
+              ohne DME) oder <em>Gruppe</em>, <em>Funk.</em> und <em>Name, Vorname</em> eintragen. Bei mehreren Zeilen bleiben Werte
+              mit „– unverändert –“ bzw. leerem Namen wie bisher.</li>
+            <li><em>Nicht vergeben</em>: <em>Bei (wem / wo)</em> eintragen.</li>
+          </ul>
+        </li>
+        <li><em>Bisherige Position als Zeile ohne DME behalten</em> (vorbelegt): die bisherige Position (Gruppe, Funktion, Name) bleibt als
+          Zeile ohne DME stehen – z. B. wenn ein Helfer seinen Melder abgibt, aber in der Gruppe bleibt. Abwählen, wenn die Position
+          wegfällt.</li>
+        <li><em>Datum der Umsetzung</em> (vorbelegt: heute, nicht in der Zukunft), <em>Durchgeführt von</em> (wird für das nächste Mal
+          gemerkt) und optional eine <em>Bemerkung</em> eintragen, dann <strong>„Eintragen“</strong>.</li>
+      </ol>
+      <p>Bei einer <em>freien Position</em> übernimmt der DME Gruppe, Funktion, Name und Platz der freien Zeile; die freie Zeile entfällt.
+        Die neue Zuordnung wird im <a href="#verlauf">Verlauf</a> mit vorher und nachher vermerkt. Zeilen, die bereits so zugeordnet
+        sind, bleiben unberührt. Liegt das Datum vor der letzten vermerkten Umsetzung einer Zeile, wird die Umsetzung dort nur im
+        Verlauf nachgetragen und die aktuelle Zuordnung bleibt.</p>
+    </section>
+
+    <section class="karte" id="ric">
+      <h2>6. RIC: RIC-Liste und Programmierung je DME</h2>
+      <h3>RIC-Liste</h3>
+      <p>Der Reiter <strong>„RIC“</strong> enthält die RIC-Liste: je RIC die Nummer und eine Bezeichnung (z. B. „THW Lehrte Technischer
+        Zug“). Die RICs werden aus Datenschutzgründen nicht mit der App ausgeliefert, sondern je Übersicht eingetragen.</p>
+      <ul>
+        <li>Unten <em>Neuer RIC</em> und <em>Bezeichnung</em> eintragen und <strong>„+ RIC“</strong> tippen (oder Eingabetaste).</li>
+        <li><strong>„⤒ RIC-Liste einlesen“</strong>: Text- oder CSV-Datei mit je Zeile <code>RIC;Bezeichnung</code> (getrennt durch
+          Semikolon, Tabulator oder Komma; Überschriften ohne Ziffern werden übersprungen). Neue RICs werden ergänzt, bei
+          vorhandenen wird die Bezeichnung aktualisiert.</li>
+        <li>RIC und Bezeichnung lassen sich direkt in der Liste ändern; ein geänderter RIC wird bei allen DME angepasst (ohne Eintrag im
+          Verlauf). Mit ▲ die Reihenfolge ändern (gilt für alle Anzeigen, PDF und Excel). Entfernen (✕) geht nur, wenn kein DME den RIC
+          hat. Die Zahl in der Spalte „DME“ antippen zeigt die DME mit diesem RIC.</li>
+      </ul>
+      <h3>RIC-Programmierung eintragen</h3>
+      <ol>
+        <li>Unter „DME“ die programmierten DME auswählen (oder eine Zeile öffnen) und <strong>„⚙ RIC-Programmierung eintragen“</strong>
+          tippen. Zeilen ohne DME werden übersprungen.</li>
+        <li>Die programmierten RICs anhaken (vorbelegt: bei einem DME seine bisherigen RICs, bei mehreren die RICs, die alle schon haben),
+          <em>Datum der Programmierung</em>, <em>Programmiert von</em> und optional eine <em>Bemerkung</em> eintragen, dann
+          <strong>„Eintragen“</strong>.</li>
+      </ol>
+      <p>Die angehakten RICs ersetzen die bisher eingetragenen, wenn das Datum nicht älter ist als die bisherige Programmierung; in jedem
+        Fall steht die Programmierung im Verlauf. Ein DME ohne eingetragene RICs zählt als „DME ohne RIC“.</p>
+      <h3>RIC-Programmierung je DME</h3>
+      <p>Unter der RIC-Liste zeigt eine Tabelle alle DME (Zeilen) und alle RICs (Spalten) mit ✓, dazu „Programmiert am“ und „von“. Eine
+        Zeile antippen öffnet den DME, einen RIC antippen zeigt die DME mit diesem RIC.</p>
+    </section>
+
+    <section class="karte" id="verlauf">
+      <h2>7. Verlauf</h2>
+      <p>Jede Zeile hat einen <strong>Verlauf</strong> (in der Zeile unten aufklappen): alle Umsetzungen mit vorher/nachher und alle
+        RIC-Programmierungen, jeweils mit Datum, durchgeführt von, Bemerkung und Erfassungszeitpunkt. Der Verlauf wird nicht verändert –
+        Korrekturen als neuer Eintrag mit passendem Datum vornehmen. Im PDF und in Excel (Blatt „Verlauf“) steht der Verlauf aller
+        Zeilen, neueste zuerst.</p>
+    </section>
+
+    <section class="karte" id="einstellungen">
+      <h2>8. Einstellungen</h2>
+      <ul>
+        <li><strong>1. Gruppen</strong>, <strong>2. Funktionen (Funk.)</strong> und <strong>3. Zuordnung Einheit THWin</strong>: die
+          Auswahllisten. Neuen Eintrag ins Feld schreiben und <strong>„+ Gruppe“</strong>, <strong>„+ Funktion“</strong> bzw.
+          <strong>„+ Einheit“</strong> tippen (oder Eingabetaste). Mit ▲ die Reihenfolge ändern – sie gilt für Übersicht, Liste, PDF und
+          Excel (Gruppen als Abschnitte, Funktionen innerhalb einer Gruppe). Umbenennen ändert den Wert auch bei allen Zeilen (ohne
+          Eintrag im Verlauf). Entfernen (✕) geht nur, wenn der Eintrag nicht verwendet wird.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="speichern">
+      <h2>9. Speicherung: Browser und Ordner auf dem PC</h2>
+      <h3>Im Browser</h3>
+      <p>Jede Änderung wird sofort im Browser gespeichert. Die App bittet den Browser, die Daten dauerhaft zu behalten; links unter
+        „Speicherung“ steht, ob er das zugesagt hat. <strong>„⤓ Alle als Datei sichern“</strong> speichert alle Übersichten in eine
+        App-Datei (Endung <code>.dme.json</code>).</p>
+      <h3>In einem Ordner auf dem PC (Chrome und Edge am PC)</h3>
+      <ol>
+        <li>Links <strong>„📁 Ordner wählen“</strong> tippen und einen Ordner wählen (auch ein Netzlaufwerk oder ein
+          synchronisierter Ordner, den mehrere PCs nutzen).</li>
+        <li>Ab dann schreibt die App jede Übersicht nach jeder Änderung als App-Datei <code>DME &lt;Bezeichnung&gt;.dme.json</code>
+          in den Ordner.</li>
+        <li>Beim Start und beim Zurückkehren in die App werden die Dateien im Ordner eingelesen und mit dem Browser
+          <a href="#empfangen">zusammengeführt</a>; <strong>„⟳ Mit Ordner abgleichen“</strong> macht das sofort.</li>
+        <li>Nach einem Neustart des Browsers muss der Zugriff ggf. mit <strong>„📁 Ordner wieder verbinden“</strong> erneut erlaubt
+          werden. <strong>„Ordner trennen“</strong> beendet die Ablage; die Dateien bleiben im Ordner.</li>
+      </ol>
+    </section>
+
+    <section class="karte" id="weitergabe">
+      <h2>10. Weitergeben: PDF, Excel, App-Datei, Link &amp; QR-Code</h2>
+      <p>Die Knöpfe unten unter jedem Reiter gelten für die ganze Übersicht:</p>
+      <ul>
+        <li><strong>„⤓ PDF“</strong>: Bericht A4 quer – Gesamt, nach Gruppe und nach Einheit THWin, RIC-Liste mit Anzahl; danach die
+          „Übersicht DME“ wie das Blatt „Aktuell“ (je Gruppe, mit RICs, „Anzahl Melder im TZ“), die nicht vergebenen DME, die
+          RIC-Programmierung je DME (DME × RIC, bei vielen RICs auf mehrere Seiten verteilt) und der Verlauf. Die PDF enthält zusätzlich
+          alle Daten (Datei <code>tz-dme.json</code>) und lässt sich in der App wieder einlesen. <strong>„⎙ Drucken“</strong> öffnet
+          die PDF zum Drucken, <strong>„↗ PDF teilen …“</strong> (Handy/Tablet) gibt sie über das Teilen-Menü weiter.</li>
+        <li><strong>„⤓ Excel“</strong>: Datei im Aufbau der Vorlage – Blatt „Aktuell“ (Zeile 1 Bezeichnung, „Übersicht DME“, „Stand“,
+          Spalten A–I wie bisher mit Überschrift „Bemerkung“ in Spalte I, je Gruppe eine Zwischenzeile, „Anzahl Melder im TZ =“ und
+          darunter der Abschnitt der nicht vergebenen DME mit „bei wem“ in der Spalte „Name, Vorname“; rechts ergänzt: RIC,
+          Programmiert am, Programmiert von), dazu die Blätter „RIC“, „RIC-Programmierung“, „Verlauf“ und „Einstellungen“.</li>
+        <li><strong>„⤓ App-Datei“</strong> bzw. <strong>„↗ App-Datei teilen …“</strong>: vollständige Daten mit Verlauf
+          (<code>.dme.json</code>) – zum Sichern und Weitergeben.</li>
+        <li><strong>„▦ Link &amp; QR-Code“</strong>: ein Link mit der ganzen Übersicht (mit Verlauf) zum <strong>„Link kopieren“</strong>
+          bzw. <strong>„Link teilen …“</strong> und QR-Codes (ohne Verlauf; eine große Übersicht wird auf mehrere Codes verteilt, mit
+          ‹ › blättern). <strong>„QR-Code als PNG“</strong> speichert den angezeigten Code, <strong>„QR-Codes als PDF“</strong> alle
+          Codes zum Ausdrucken. Link und QR-Code führen immer zu https://dme.tz-lehrte.de/; die Daten stehen hinter dem „#“ und
+          gehen an keinen Server.</li>
+      </ul>
+    </section>
+
+    <section class="karte" id="empfangen">
+      <h2>11. Empfangen und Zusammenführen</h2>
+      <ul>
+        <li><strong>Link</strong> öffnen – die Übersicht wird übernommen.</li>
+        <li><strong>„▦ QR-Code einlesen“</strong>: <strong>„📷 Kamera starten“</strong> und alle Codes nacheinander vor die Kamera
+          halten, oder <strong>„🖼 Foto/Bild wählen“</strong> (Foto, Screenshot, Scan). Am PC ohne Kamera:
+          <strong>„📱 Handy als Scanner“</strong> – den angezeigten Code mit dem Handy scannen; die App öffnet sich dort als
+          „Scanner für PC“, jeder damit gelesene Code kommt am PC an (<strong>„Verbindung beenden“</strong> bzw. auf dem Handy
+          <strong>„Beenden“</strong>). Mit <strong>„Übernehmen“</strong> abschließen.</li>
+        <li><strong>„⤒ Datei einlesen (PDF/App-Datei)“</strong>: PDF aus dieser App oder App-Datei wählen.</li>
+        <li><strong>„⤒ Excel einlesen“</strong>: legt immer eine <em>neue</em> Übersicht an (siehe <a href="#beginnen">Beginnen</a>).</li>
+      </ul>
+      <h3>Was beim Einlesen passiert</h3>
+      <p>Ist dieselbe Übersicht (gleiche interne Kennung) schon vorhanden, werden die Fassungen zusammengeführt: je Zeile gilt die zuletzt
+        geänderte Fassung, Verlaufseinträge beider Fassungen bleiben alle erhalten, Löschungen werden übernommen, für die Einstellungen
+        und die RIC-Liste gilt die zuletzt geänderte Fassung. Es geht nichts verloren, was nur in einer Fassung steht.</p>
+    </section>
+
+    <section class="karte" id="liste">
+      <h2>12. Mehrere Übersichten, Löschen</h2>
+      <p>Links stehen alle Übersichten auf diesem Gerät mit Anzahl der DME (vergeben, nicht vergeben, ohne RIC); antippen öffnet sie.
+        <strong>„+ Neue Übersicht“</strong> legt eine weitere an. <strong>„Vom Gerät löschen“</strong> entfernt die geöffnete
+        Übersicht von diesem Gerät (vorher mit <strong>„⤓ App-Datei sichern“</strong> sichern); ist ein Ordner verbunden, wird auch
+        die Datei dort gelöscht.</p>
+    </section>
+
+    <section class="karte" id="darstellung">
+      <h2>13. Darstellung hell/dunkel</h2>
+      <p>Oben im Kopf schaltet der Knopf <strong>„Darstellung: Automatisch“</strong> (auf dem Handy nur das Symbol) bei jedem
+        Tippen weiter: <strong>Automatisch → Hell → Dunkel</strong> → Automatisch … „Automatisch“ übernimmt die Systemeinstellung.
+        Die Wahl bleibt auf dem Gerät gespeichert und gilt auch für Anleitung und Impressum. PDF, Excel und Ausdruck sind davon nicht betroffen.</p>
+    </section>
+
+    <section class="karte" id="wichtig">
+      <h2>14. Wichtig zu wissen</h2>
+      <ul>
+        <li>„Heute“ (Stand, vorbelegtes Datum) kommt von der Uhr des Geräts – sie sollte richtig gehen.</li>
+        <li>Die App prüft keine Inhalte auf Plausibilität (z. B. ob eine Seriennummer oder ein RIC richtig ist) – sie übernimmt, was
+          eingetragen ist. Sie weist nur auf mehrfach eingetragene Seriennummern hin.</li>
+        <li>Namen, Seriennummern und RICs sind dienstliche bzw. personenbezogene Daten: Link, QR-Codes, PDF, Excel und App-Datei nur an
+          Berechtigte weitergeben.</li>
+        <li>Ohne Ordner liegen die Daten <strong>nur im Browser dieses Geräts</strong>. Im privaten Modus gehen sie beim Schließen
+          verloren.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <a href="./">DME</a> ·
+    <a href="https://github.com/lukas2138/tz-app-dme" target="_blank" rel="noopener">Quellcode</a> ·
+    <a href="impressum.html">Impressum</a>
+  </footer>
+</body>
+</html>
