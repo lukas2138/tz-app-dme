@@ -9,6 +9,8 @@
 // Datumsangaben als Text JJJJ-MM-TT, leer = nicht eingetragen.
 
 /** Zuordnung einer Zeile: vergeben (Gruppe, Funktion, Name) oder nicht vergeben (bei wem) */
+import { gruppeName } from './vorgaben';
+
 export interface Zuordnung {
   vergeben: boolean;
   gruppe: string;
@@ -151,6 +153,7 @@ export function zeileNormalisieren(o: unknown): Zeile | null {
     geaendert: text(r.geaendert) || new Date(0).toISOString(),
   };
   if (text(r.geloescht)) z.geloescht = text(r.geloescht);
+  z.gruppe = gruppeName(z.gruppe);
   return z;
 }
 
@@ -170,7 +173,7 @@ export function einstellungenNormalisieren(o: unknown, vorgabe: () => Einstellun
   if (!o || typeof o !== 'object') return v;
   const r = o as Record<string, unknown>;
   return {
-    gruppen: Array.isArray(r.gruppen) ? liste(r.gruppen) : v.gruppen,
+    gruppen: Array.isArray(r.gruppen) ? [...new Set(liste(r.gruppen).map(gruppeName))] : v.gruppen,
     funktionen: Array.isArray(r.funktionen) ? liste(r.funktionen) : v.funktionen,
     thwinEinheiten: Array.isArray(r.thwinEinheiten) ? liste(r.thwinEinheiten) : v.thwinEinheiten,
     rics: Array.isArray(r.rics) ? ricsNormalisieren(r.rics) : v.rics,

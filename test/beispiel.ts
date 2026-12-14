@@ -16,8 +16,8 @@ export function beispiel(): Bestand {
     z('Zugtrupp', 'ZFü', 'Muster, Anna', 'SN-001', { ladestation: 'LS-001', thwinHelfer: 'OK', thwinEinheit: 'ZTr', rics: ['100001', '100002', '100003'], ricDatum: '2026-11-01', ricVon: 'Wart' }),
     z('Zugtrupp', 'He', 'Beispiel, Bernd', 'SN-002', { thwinHelfer: 'Nein', thwinEinheit: 'ZTr' }),
     z('Zugtrupp', 'He', '', ''),
-    z('1. Bergungsgruppe', 'GrFü', 'Probe, Carla', 'SN-003', { thwinHelfer: 'OK', thwinEinheit: 'B', bemerkung: 'Display zerkratzt', rics: ['100002'] }),
-    z('1. Bergungsgruppe', 'He', 'Test, Dieter', ''),
+    z('Bergungsgruppe', 'GrFü', 'Probe, Carla', 'SN-003', { thwinHelfer: 'OK', thwinEinheit: 'B', bemerkung: 'Display zerkratzt', rics: ['100002'] }),
+    z('Bergungsgruppe', 'He', 'Test, Dieter', ''),
     neueZeile({ pos: ++pos, vergeben: false, bei: 'Lager', sn: 'SN-009', hersteller: 'Modell 2', thwinEinheit: 'N', bemerkung: 'Defekt' }),
   ];
   return b;

@@ -26,6 +26,8 @@ Ausnahme: rein interne Änderungen ohne sichtbare Auswirkung (Refactoring, Tests
   wird zusammengeführt, nie überschrieben.
 - Datenmodell (`src/typen.ts`): Zeile = eine Zeile der Vorlage (Position mit/ohne DME oder nicht vergebener DME).
   Als DME zählt eine Zeile mit Typ oder Seriennummer (`hatDme`). Verlaufseinträge werden nie geändert.
+  Gruppe „Bergungsgruppe“ (Issue #1): frühere Namen „1. Bergungsgruppe“/„1Bergungsgruppe“ werden beim Einlesen und
+  Laden umbenannt (`GRUPPEN_UMBENANNT` in `src/vorgaben.ts`), Verlaufseinträge bleiben unverändert.
 - Excel-Ausgabe und -Einlesen nutzen den Aufbau der Vorlage (Spalten über die Kopfzeile erkannt, „-“ = leer,
   verbundene Kopfzellen, Formeln mit gespeichertem Ergebnis, FALSCH/WAHR in „Zuordnung Helfer THWin“).
 - Die Vorlage selbst, echte Namen, Seriennummern und **RICs gehören nicht ins Repo** (das Repo ist öffentlich; auch nicht

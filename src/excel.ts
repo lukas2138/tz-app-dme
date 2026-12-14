@@ -13,7 +13,7 @@ import type { Cell, Fill, Workbook, Worksheet } from 'exceljs';
 import { aktive, datumDe, gruppieren, hatDme, heute, ricsGeordnet, sortiert, zaehlen, zuordnungText } from './auswertung';
 import { neuerBestand, neueZeile } from './bestand';
 import type { Bestand, Ric, Vermerk, Zeile, Zuordnung } from './typen';
-import { einstellungenVorgabe, FUNKTIONEN_VORGABE, THWIN_EINHEITEN_VORGABE } from './vorgaben';
+import { einstellungenVorgabe, FUNKTIONEN_VORGABE, gruppeName, THWIN_EINHEITEN_VORGABE } from './vorgaben';
 
 type ExcelModul = typeof import('exceljs');
 
@@ -379,7 +379,7 @@ function einstellungenLesen(ws: Worksheet | undefined): { gruppen: string[]; fun
     }
     return l;
   };
-  return { gruppen: spalte(1), funktionen: spalte(2), thwinEinheiten: spalte(3) };
+  return { gruppen: [...new Set(spalte(1).map(gruppeName))], funktionen: spalte(2), thwinEinheiten: spalte(3) };
 }
 
 /** „Zugtrupp / ZFü / Muster, Max“ bzw. „nicht vergeben (bei …)“ → Zuordnung */
@@ -477,7 +477,7 @@ export async function excelLesen(daten: ArrayBuffer, name: string): Promise<Exce
       const daten = [sp.hersteller, sp.typ, sp.sn, sp.ladestation, sp.thwinHelfer, sp.thwinEinheit, sp.bemerkung, sp.ric].some((c) => f(c)) || helferWert(blatt, blatt.getCell(r, sp.thwinHelfer));
       // Zwischenüberschrift einer Gruppe: nur Spalte „Name, Vorname“ belegt, keine Funktion
       if (!f(sp.funktion) && f(sp.name) && !daten) {
-        gruppe = f(sp.name);
+        gruppe = gruppeName(f(sp.name));
         if (!gruppen.includes(gruppe)) gruppen.push(gruppe);
         continue;
       }

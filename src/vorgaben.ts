@@ -6,7 +6,10 @@
 
 import type { Einstellungen } from './typen';
 
-export const GRUPPEN_VORGABE = ['Zugtrupp', '1. Bergungsgruppe', 'FGr. Schwere Bergung', 'FGr. Notversorgung'];
+export const GRUPPEN_VORGABE = ['Zugtrupp', 'Bergungsgruppe', 'FGr. Schwere Bergung', 'FGr. Notversorgung'];
+/** Frühere Gruppennamen → aktueller Name (Issue #1: „1. Bergungsgruppe“ bzw. „1Bergungsgruppe“ der Vorlage → „Bergungsgruppe“) */
+export const GRUPPEN_UMBENANNT: Readonly<Record<string, string>> = { '1. Bergungsgruppe': 'Bergungsgruppe', '1Bergungsgruppe': 'Bergungsgruppe' };
+export const gruppeName = (n: string): string => GRUPPEN_UMBENANNT[n.trim()] ?? n;
 export const FUNKTIONEN_VORGABE = ['ZFü', 'ZtrFü', 'GrFü', 'TrFü', 'He', 'ReHe', 'Kf/Spr.', 'Kf/Gw'];
 export const THWIN_EINHEITEN_VORGABE = ['ZTr', 'B', 'SB', 'N'];
 /** Auswahl „Zuordnung Helfer THWin“ */

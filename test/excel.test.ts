@@ -21,7 +21,7 @@ describe('Excel', () => {
   it('Ausgabe im Aufbau der Vorlage lässt sich wieder einlesen', async () => {
     const b = beispiel();
     programmieren(b.zeilen[1]!, ['100003', '100001'], '2026-11-01', 'Wart', '');
-    umsetzen(b.zeilen[3]!, { vergeben: true, gruppe: '1. Bergungsgruppe', funktion: 'GrFü', name: 'Neu, Nina', bei: '' }, '2026-12-01', 'Wart', 'Tausch');
+    umsetzen(b.zeilen[3]!, { vergeben: true, gruppe: 'Bergungsgruppe', funktion: 'GrFü', name: 'Neu, Nina', bei: '' }, '2026-12-01', 'Wart', 'Tausch');
     const r = await excelLesen(await (await excelErzeugen(b, new Date('2026-12-14T10:00:00'))).arrayBuffer(), 'neu');
     expect(felder(r.bestand)).toEqual(felder(b));
     expect(r.bestand.name).toBe(b.name);
@@ -58,11 +58,11 @@ describe('Excel', () => {
       [true, 'Zugtrupp', 'ZFü', 'Muster, Anna', '', 'Hersteller - Modell 1', 'TYP-A', 'SN-1', 'LS-1', 'OK', '', '', [], '', ''],
       [true, 'Zugtrupp', 'He', 'Beispiel, Bernd', '', 'Hersteller - Modell 1', 'TYP-A', 'SN-2', '', 'Nein', 'B', 'Melder bei X', [], '', ''],
       [true, 'Zugtrupp', 'ReHe', '', '', '', '', '', '', '', '', '', [], '', ''],
-      [true, '1Bergungsgruppe', 'GrFü', 'Probe, Carla', '', 'Daten Fehlen', '', '', '', '', '', '', [], '', ''],
+      [true, 'Bergungsgruppe', 'GrFü', 'Probe, Carla', '', 'Daten Fehlen', '', '', '', '', '', '', [], '', ''],
       [false, '', '', '', 'M. Lager', 'Modell 2', '', 'SN-8', '', '', 'B', '', [], '', ''],
       [false, '', '', '', '', 'Modell 2', '', 'SN-9', '', '', '', 'Defekt!!!', [], '', ''],
     ]);
-    expect(r.bestand.einstellungen.gruppen).toEqual(['Zugtrupp', '1Bergungsgruppe']);
+    expect(r.bestand.einstellungen.gruppen).toEqual(['Zugtrupp', 'Bergungsgruppe']);
   });
 
   it('lehnt fremde Dateien ab', async () => {

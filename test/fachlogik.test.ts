@@ -17,7 +17,7 @@ describe('Auswertung', () => {
     const b = beispiel();
     expect(gruppieren(b).map((g) => [g.name, g.liste.length])).toEqual([
       ['Zugtrupp', 3],
-      ['1. Bergungsgruppe', 2],
+      ['Bergungsgruppe', 2],
       ['FGr. Schwere Bergung', 0],
       ['FGr. Notversorgung', 0],
     ]);
@@ -50,7 +50,7 @@ describe('Umsetzen und Programmieren', () => {
     const dme = b.zeilen[5]!;
     const frei = freiePositionen(b).find((x) => x.name === 'Test, Dieter')!;
     expect(aufPosition(b, dme, frei, true, '2026-12-10', 'A', '')).toBeNull();
-    expect([dme.vergeben, dme.gruppe, dme.funktion, dme.name, dme.pos]).toEqual([true, '1. Bergungsgruppe', 'He', 'Test, Dieter', frei.pos]);
+    expect([dme.vergeben, dme.gruppe, dme.funktion, dme.name, dme.pos]).toEqual([true, 'Bergungsgruppe', 'He', 'Test, Dieter', frei.pos]);
     expect(frei.geloescht).toBeTruthy();
     const c = beispiel();
     const von = c.zeilen[1]!;
@@ -121,5 +121,19 @@ describe('RIC-Liste als Text', () => {
     ]);
     const l = beispiel().einstellungen.rics;
     expect(ricListeAusText(ricListeAlsText(l))).toEqual(l);
+  });
+});
+
+describe('Gruppe „Bergungsgruppe“ (Issue #1)', () => {
+  it('ältere Daten mit „1. Bergungsgruppe“ werden umbenannt', async () => {
+    const { bestandNormalisieren } = await import('../src/typen');
+    const { einstellungenVorgabe, GRUPPEN_VORGABE } = await import('../src/vorgaben');
+    expect(GRUPPEN_VORGABE).toContain('Bergungsgruppe');
+    const alt = beispiel();
+    alt.einstellungen.gruppen = ['Zugtrupp', '1. Bergungsgruppe'];
+    alt.zeilen[3]!.gruppe = '1. Bergungsgruppe';
+    const b = bestandNormalisieren(JSON.parse(JSON.stringify(alt)), einstellungenVorgabe);
+    expect(b?.einstellungen.gruppen).toEqual(['Zugtrupp', 'Bergungsgruppe']);
+    expect(b?.zeilen[3]?.gruppe).toBe('Bergungsgruppe');
   });
 });
